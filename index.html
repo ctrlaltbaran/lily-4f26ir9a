@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07140c">
+<meta name="robots" content="noindex,nofollow">
+<title>Department of Amphibian Affairs</title>
+<style>
+:root{
+  --bg:#07140c; --panel:#0e2416; --ink:#d7f5dc; --dim:#7fae8a; --accent:#7cff8f;
+  --frog:#4caf50; --bubble-frog:#12301c; --bubble-me:#1f5a34; --warn:#ffd36b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+  overscroll-behavior:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* header */
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);
+  border-bottom:1px solid #1d4a2b}
+#avatar{width:64px;height:64px;flex:none}
+.title{flex:1;min-width:0}
+.title b{display:block;font-size:12px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.title span{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bag{display:flex;gap:6px}
+#bag i{font-style:normal;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;
+  border:1px dashed #2c6a40;opacity:.35;filter:grayscale(1);font-size:17px;transition:.4s}
+#bag i.got{opacity:1;filter:none;border-style:solid;border-color:var(--accent);box-shadow:0 0 10px #7cff8f66}
+
+/* chat */
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;
+  -webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.msg{max-width:86%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;
+  animation:pop .18s ease-out}
+.msg.frog{align-self:flex-start;background:var(--bubble-frog);border:1px solid #1f5a34;border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--bubble-me);border-bottom-right-radius:4px}
+.msg.sys{align-self:center;background:none;color:var(--dim);font-size:12px;text-align:center}
+.typing{align-self:flex-start;color:var(--dim);padding:6px 12px}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--dim);
+  animation:blink 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+
+/* chips + input */
+#chips{display:flex;gap:8px;padding:6px 12px;overflow-x:auto;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid #2c6a40;background:#0b1d12;font-size:14px}
+.chip:active{background:#14341f}
+.chip.primary{border-color:var(--accent);color:var(--accent)}
+#form{display:flex;gap:8px;padding:8px 12px 12px}
+#input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid #2c6a40;
+  background:#0b1d12;color:var(--ink);font-size:16px;outline:none}
+#input:focus{border-color:var(--accent)}
+#send{padding:0 18px;border-radius:12px;border:0;background:var(--accent);color:#06210f;font-weight:700}
+
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:18px;padding:28px;text-align:center;background:var(--bg)}
+.overlay.hidden{display:none}
+.overlay h1{margin:0;font-size:20px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.overlay p{margin:0;color:var(--dim);max-width:30em}
+.big{padding:14px 26px;border-radius:14px;border:2px solid var(--accent);background:transparent;
+  color:var(--accent);font-weight:700;font-size:17px}
+.big:active{background:#14341f}
+#ritual .card{width:100%;max-width:26em;padding:24px;border:1px solid #2c6a40;border-radius:18px;background:var(--panel);
+  display:flex;flex-direction:column;gap:14px}
+#ritual .step{font-size:12px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+#ritual h2{margin:0;font-size:22px;color:var(--accent)}
+#ritual .reveal-line{font-size:20px;animation:pop .4s ease-out}
+#pauseScreen{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;
+  font-size:44px;color:#333;letter-spacing:.3em}
+#pauseScreen.hidden{display:none}
+#confetti{position:fixed;inset:0;z-index:40;pointer-events:none}
+#dev{position:fixed;left:6px;bottom:6px;z-index:50;display:flex;flex-wrap:wrap;gap:4px;max-width:70vw}
+#dev button{font-size:11px;padding:3px 6px;background:#222;border:1px solid #555;border-radius:6px}
+.hidden{display:none!important}
+
+/* frog avatar */
+#avatar .brow,#avatar .m-flat,#avatar .m-frown,#avatar .m-open,#avatar .m-o{display:none}
+#avatar .pupil{transform-box:fill-box;transform-origin:center;animation:eye 4.5s infinite}
+@keyframes eye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#avatar.mood-happy .m-smile,#avatar.mood-excited .m-smile{display:inline}
+#avatar.mood-annoyed .m-smile,#avatar.mood-worried .m-smile,#avatar.mood-thinking .m-smile{display:none}
+#avatar.mood-annoyed .brow{display:inline}
+#avatar.mood-annoyed .m-flat{display:inline}
+#avatar.mood-worried .m-frown{display:inline}
+#avatar.mood-thinking .m-flat{display:inline}
+#avatar.mood-excited .m-o{display:inline}
+#avatar.talking .m-open{display:inline;animation:talk .22s infinite alternate}
+#avatar.talking .m-smile,#avatar.talking .m-flat,#avatar.talking .m-frown,#avatar.talking .m-o{display:none}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+#avatar .m-open{transform-box:fill-box;transform-origin:50% 0}
+#avatar{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+
+<header>
+  <svg id="avatar" class="mood-worried" viewBox="0 0 120 120" role="img" aria-label="A small, concerned frog">
+    <ellipse cx="60" cy="86" rx="44" ry="30" fill="#3f9a45"/>
+    <ellipse cx="60" cy="68" rx="42" ry="34" fill="#4caf50"/>
+    <circle cx="36" cy="38" r="17" fill="#5fc363"/><circle cx="84" cy="38" r="17" fill="#5fc363"/>
+    <circle cx="36" cy="38" r="12" fill="#fff"/><circle cx="84" cy="38" r="12" fill="#fff"/>
+    <circle class="pupil" cx="37" cy="39" r="6" fill="#102316"/><circle class="pupil" cx="83" cy="39" r="6" fill="#102316"/>
+    <path class="brow" d="M22 24 L48 32" stroke="#102316" stroke-width="4" stroke-linecap="round"/>
+    <path class="brow" d="M98 24 L72 32" stroke="#102316" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="52" cy="62" r="2" fill="#2d6e32"/><circle cx="68" cy="62" r="2" fill="#2d6e32"/>
+    <circle cx="26" cy="76" r="6" fill="#ff8aa0" opacity=".35"/><circle cx="94" cy="76" r="6" fill="#ff8aa0" opacity=".35"/>
+    <path class="m-smile" d="M34 76 Q60 98 86 76" stroke="#102316" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path class="m-flat" d="M40 82 L80 82" stroke="#102316" stroke-width="4" stroke-linecap="round"/>
+    <path class="m-frown" d="M38 88 Q60 70 82 88" stroke="#102316" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse class="m-o" cx="60" cy="84" rx="9" ry="10" fill="#7a1f1f"/>
+    <path class="m-open" d="M38 76 Q60 104 82 76 Z" fill="#7a1f1f"/>
+  </svg>
+  <div class="title">
+    <b>Dept. of Amphibian Affairs</b>
+    <span id="caseline">Case file: one husband, frog (theatrical)</span>
+  </div>
+  <div id="bag" aria-label="Magical items"></div>
+</header>
+
+<div id="log" role="log" aria-live="polite"></div>
+<div id="chips"></div>
+<form id="form" autocomplete="off">
+  <input id="input" type="text" enterkeyhint="send" autocapitalize="none" autocorrect="off"
+         spellcheck="false" placeholder="Talk to the frog..." aria-label="Message the frog">
+  <button id="send" type="submit">Send</button>
+</form>
+
+<!-- start screen (also unlocks audio on iOS) -->
+<div id="start" class="overlay">
+  <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+    <ellipse cx="60" cy="86" rx="44" ry="30" fill="#3f9a45"/><ellipse cx="60" cy="68" rx="42" ry="34" fill="#4caf50"/>
+    <circle cx="36" cy="38" r="17" fill="#5fc363"/><circle cx="84" cy="38" r="17" fill="#5fc363"/>
+    <circle cx="36" cy="38" r="12" fill="#fff"/><circle cx="84" cy="38" r="12" fill="#fff"/>
+    <circle cx="37" cy="39" r="6" fill="#102316"/><circle cx="83" cy="39" r="6" fill="#102316"/>
+    <path d="M40 82 L80 82" stroke="#102316" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <h1>Department of Amphibian Affairs</h1>
+  <p>A case file has been opened in your name.<br>Sound on, please. Tap below to open it.</p>
+  <button id="startBtn" class="big">Open case file</button>
+</div>
+
+<!-- finale ritual -->
+<div id="ritual" class="overlay hidden"><div class="card" id="ritualCard"></div></div>
+<div id="pauseScreen" class="hidden">. . .</div>
+<canvas id="confetti" class="hidden"></canvas>
+<div id="dev" class="hidden"></div>
+
+<script>
+(function(){
+'use strict';
+var Q = {"hero": "Frankie", "husband": "Bare", "guide": "your new friend", "salt": "frog-v1", "skipHash": "e9826e300d359d6695ad496092743191ce096202cdc75df6bbf86327604e4744", "intro": {"beforeReply": ["{croak}*static* ...krrrk... *ribbit*", "[worried]Frankie? Is this thing on? Tap anything if you can see me."], "afterReply": ["[happy]Oh thank goodness. It worked. Mostly.", "[annoyed]Okay. Don't panic. This is going to sound ridiculous. I got cursed. Theatrically. There was a lot of pointing. And now I'm a frog.", "[thinking]Apparently I live in your phone now. The Department of Amphibian Affairs calls it 'a temporary housing solution.' I have notes about the signal.", "That person who just sat down at your table? Do NOT be alarmed. They're your guide. They'll stick with you the whole way. Trust them. Mostly.", "[excited]To undo this, we need three magical items: a Borrowed Croak, a Dramatic Pause, and a Loophole. Yes, those are real. Yes, I asked twice.", "You're the hero. I'm the voice in your pocket. Let's go."]}, "items": [{"id": "croak", "name": "Borrowed Croak", "icon": "🍾", "hashes": ["61c935679606079a4154fc36b020de08b2320c093f1df31677756012e136d2c0"], "welcome": ["[thinking]First up: the Borrowed Croak. A bottled sample of my voice, so the spell knows which frog to restore. Without it, you might get someone named Gerald."], "clue": "[PLACEHOLDER CLUE 1] Seek the apothecary who bottles things that should not be bottled. (Riddle / address goes here.)", "hints": ["[PLACEHOLDER HINT 1] Think about who might sell potions around here.", "[PLACEHOLDER HINT 2] More specific nudge goes here."], "shortcut": "Tell whoever you find 'the frog sent me.' They will hand it over anyway. Nobody gets stuck on my watch.", "gotLines": ["{croak}[excited]That's the one! I can feel myself being... bottled. Weird. Zero stars. Would not recommend.", "One down, two to go."]}, {"id": "pause", "name": "Dramatic Pause", "icon": "🎭", "hashes": ["f59cf8a2c7235b77bdb5a8aab0306f49b1a0f58033ebd14e04a9865d18b647b7"], "welcome": ["[thinking]Next: a Dramatic Pause. Not an ordinary pause. Those are not powerful enough. It needs to be saved from a truly excessive performance."], "clue": "[PLACEHOLDER CLUE 2] Find the retired actor who saves their finest silences. (Riddle / address goes here.)", "hints": ["[PLACEHOLDER HINT 1] Look for someone who loves an audience.", "[PLACEHOLDER HINT 2] More specific nudge goes here."], "shortcut": "Gasp very dramatically at whoever you find. That counts. Everything counts.", "gotLines": ["[excited]A whole pause. In a pouch. Do not interrupt it. Seriously, nobody interrupt it.", "Two down. One to go."]}, {"id": "loophole", "name": "Loophole", "icon": "🎀", "hashes": ["39b0008069607af2dfb3a8c1a3a236755aa30627a5cf3858483e29f76e8c45ec"], "welcome": ["[annoyed]Last item: the Loophole. The curse is binding, but its paperwork is terrible. Someone at the Department can find the exception. Bring a pen."], "clue": "[PLACEHOLDER CLUE 3] Visit the official who loves forms more than people. (Riddle / address goes here.)", "hints": ["[PLACEHOLDER HINT 1] This one involves a very official-looking desk.", "[PLACEHOLDER HINT 2] More specific nudge goes here."], "shortcut": "Fill out ONE form, any form, with confidence. Approval is guaranteed. I checked.", "gotLines": ["{croak}[excited]A loophole! In ribbon form! I didn't know those existed. Legally, I'm thrilled.", "That's all three. We did it. Almost."]}], "finaleB64": "eyJyaWRkbGUiOiBbIlt3b3JyaWVkXVRoZSBsYXN0IGNsdWUuIFRoZSBjdXJlIG9ubHkgd29ya3MgaW4gYSBwbGFjZSBvZiByZWZ1Z2UsIGEgcml0dWFsIHNpdGUsIHNvbWV3aGVyZSB3YXJtIHdoZXJlIHRoZSBwZW9wbGUgd2hvIG1hZGUgeW91IGZpcnN0IHN0aXJyZWQgdGhlIHBvdC4iLCAiW1BMQUNFSE9MREVSIEZJTkFMIENMVUVdIFJlcGxhY2UgdGhpcyB3aXRoIHRoZSBjcnlwdGljIGNsdWUgdGhhdCBsZWFkcyB0byB0aGUgcGFydHkgbG9jYXRpb24uIl0sICJoaW50cyI6IFsiW1BMQUNFSE9MREVSIEhJTlRdIFRoaW5rIGFib3V0IGhvbWUuIE5vdCB0aGlzIGhvbWUuIiwgIltQTEFDRUhPTERFUiBISU5UIDJdIFlvdXIgZ3VpZGUga25vd3MgdGhlIHdheS4gQXNrIHRoZW0uIl0sICJoZXJlTGluZXMiOiBbIlt0aGlua2luZ11Zb3UncmUgaGVyZT8gR29vZC4gVGFrZSBhIGJyZWF0aC4gSXMgeW91ciBndWlkZSB3aXRoIHlvdT8iLCAiV2hlbiB5b3VyIGd1aWRlIGdpdmVzIHRoZSBub2QsIHRhcCBCZWdpbiB0aGUgcml0dWFsLiBOb3QgYmVmb3JlLiBEcmFtYXRpYyB0aW1pbmcgaXMgYSB3aG9sZSB0aGluZy4iXSwgInN0ZXBzIjogW3sidGl0bGUiOiAiVW5zdG9wcGVyIHRoZSBCb3Jyb3dlZCBDcm9hayIsICJ0ZXh0IjogIlNvIHRoZSBzcGVsbCBrbm93cyB3aG9tIHRvIHJldHVybi4iLCAiYnV0dG9uIjogIlVuc3RvcHBlciIsICJlZmZlY3QiOiAiY3JvYWsifSwgeyJ0aXRsZSI6ICJSZWxlYXNlIHRoZSBEcmFtYXRpYyBQYXVzZSIsICJ0ZXh0IjogIlNvIHRoZSBjdXJzZSBjYW5ub3Qgd3JpZ2dsZSBhd2F5LiBFdmVyeW9uZSBmcmVlemUuIiwgImJ1dHRvbiI6ICJSZWxlYXNlIiwgImVmZmVjdCI6ICJwYXVzZSJ9LCB7InRpdGxlIjogIkxheSB0aGUgTG9vcGhvbGUiLCAidGV4dCI6ICJBcm91bmQgdGhlIGFmZmxpY3RlZCBmcm9nLiIsICJidXR0b24iOiAiTGF5IGl0IGRvd24iLCAiZWZmZWN0IjogIm5vbmUifSwgeyJ0aXRsZSI6ICJBcHBseSBvbmUga2lzcyIsICJ0ZXh0IjogIkZpcm1seS4gUm9tYW50aWNhbGx5LiBPcHRpb25hbCBhdWRpZW5jZS4iLCAiYnV0dG9uIjogIkFwcGx5IiwgImVmZmVjdCI6ICJub25lIn0sIHsidGl0bGUiOiAiQWxsb3cgYSBtb21lbnQgZm9yIHByb2Nlc3NpbmciLCAidGV4dCI6ICJNYWdpYyB0YWtlcyBhIHNlY29uZC4gQmUgcGF0aWVudC4iLCAiYnV0dG9uIjogIldhaXQuLi4iLCAiZWZmZWN0IjogInByb2Nlc3MifV0sICJyZXZlYWwiOiBbIntjcm9ha30qcmliYml0KiIsICIuLi4iLCAiW2hhcHB5XUhleS4gSXQgd29ya2VkLiIsICJbaGFwcHldSSdtIGJhY2suIEhpLiIsICJbZXhjaXRlZF1IYXBweSBiaXJ0aGRheSwgRnJhbmtpZS4iLCAiW2hhcHB5XShBIGxpdHRsZSBmcm9nIHRva2VuIHJlbWFpbnMuIEFzayBtZSBhYm91dCBpdCBsYXRlci4pIl19"};
+var FIN = null;            // decoded finale (lazy)
+var $ = function(s){return document.querySelector(s);};
+var norm = function(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,'');};
+var sleep = function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+var pick = function(a){return a[Math.floor(Math.random()*a.length)];};
+
+/* ---------- SHA-256 (pure JS so it also works over plain http on a LAN test) ---------- */
+function sha256(msg){
+  var bytes=new TextEncoder().encode(msg);
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var l=bytes.length, withOne=l+1, padLen=(56-(withOne%64)+64)%64, total=withOne+padLen+8;
+  var buf=new Uint8Array(total); buf.set(bytes); buf[l]=0x80;
+  var dv=new DataView(buf.buffer);
+  dv.setUint32(total-8,Math.floor(l*8/0x100000000)); dv.setUint32(total-4,(l*8)>>>0);
+  var w=new Uint32Array(64);
+  for(var i=0;i<total;i+=64){
+    for(var t=0;t<16;t++) w[t]=dv.getUint32(i+t*4);
+    for(t=16;t<64;t++){
+      var a1=w[t-15],b1=w[t-2];
+      var s0=((a1>>>7)|(a1<<25))^((a1>>>18)|(a1<<14))^(a1>>>3);
+      var s1=((b1>>>17)|(b1<<15))^((b1>>>19)|(b1<<13))^(b1>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(t=0;t<64;t++){
+      var S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+      var ch=(e&f)^(~e&g);
+      var t1=(h+S1+ch+K[t]+w[t])>>>0;
+      var S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+      var maj=(a&b)^(a&c)^(b&c);
+      var t2=(S0+maj)>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+  }
+  return H.map(function(x){return x.toString(16).padStart(8,'0');}).join('');
+}
+var hashCode = function(s){return sha256(Q.salt+norm(s));};
+
+/* ---------- state ---------- */
+var KEY='dfa-quest-v1';
+var DEFAULT={phase:'start',stage:0,got:[],hintIdx:{},hist:[]};
+var S;
+try{ S=JSON.parse(localStorage.getItem(KEY)||'null')||JSON.parse(JSON.stringify(DEFAULT)); }
+catch(e){ S=JSON.parse(JSON.stringify(DEFAULT)); }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+function remember(who,text){ S.hist.push({who:who,text:text}); if(S.hist.length>80) S.hist.shift(); save(); }
+
+/* ---------- audio ---------- */
+var ctx=null, fileAudio=null, fileOK=false;
+function initAudio(){
+  try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.resume) ctx.resume(); }catch(e){ ctx=null; }
+  try{
+    fileAudio=new Audio('assets/croak.mp3'); fileAudio.preload='auto';
+    fileAudio.addEventListener('canplaythrough',function(){fileOK=true;});
+    fileAudio.addEventListener('error',function(){fileOK=false;});
+    fileAudio.load();
+  }catch(e){}
+}
+function synth(){
+  if(!ctx) return;
+  var t0=ctx.currentTime;
+  [[0,0.16,95,68],[0.22,0.28,155,98]].forEach(function(n){
+    var st=n[0],dur=n[1],f0=n[2],f1=n[3];
+    var o=ctx.createOscillator(); o.type='sawtooth';
+    var g=ctx.createGain(), lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=650;
+    var lfo=ctx.createOscillator(); lfo.type='square'; lfo.frequency.value=38;
+    var lg=ctx.createGain(); lg.gain.value=0.3; lfo.connect(lg); lg.connect(g.gain);
+    o.frequency.setValueAtTime(f0,t0+st); o.frequency.exponentialRampToValueAtTime(f1,t0+st+dur);
+    g.gain.setValueAtTime(0.0001,t0+st); g.gain.linearRampToValueAtTime(0.5,t0+st+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+st+dur);
+    o.connect(lp); lp.connect(g); g.connect(ctx.destination);
+    o.start(t0+st); lfo.start(t0+st); o.stop(t0+st+dur+0.05); lfo.stop(t0+st+dur+0.05);
+  });
+}
+function croak(){
+  if(fileOK&&fileAudio){ try{ fileAudio.currentTime=0; var p=fileAudio.play(); if(p&&p.catch) p.catch(synth); return; }catch(e){} }
+  synth();
+}
+
+/* ---------- avatar + chat UI ---------- */
+var avatar=$('#avatar'), log=$('#log');
+function mood(m){ avatar.setAttribute('class','mood-'+m+(avatar.classList.contains('talking')?' talking':'')); }
+function talking(on){ avatar.classList[on?'add':'remove']('talking'); }
+function scroll(){ log.scrollTop=log.scrollHeight; }
+function bubble(who,text){
+  var d=document.createElement('div'); d.className='msg '+who; d.textContent=text; log.appendChild(d); scroll(); return d;
+}
+function typingOn(){ var d=document.createElement('div'); d.className='typing'; d.id='typing';
+  d.innerHTML='<span></span><span></span><span></span>'; log.appendChild(d); scroll(); }
+function typingOff(){ var t=$('#typing'); if(t) t.remove(); }
+
+var queue=Promise.resolve();
+function parseTags(line){
+  var m='', cr=false, t=line;
+  var mm=t.match(/^\[(\w+)\]\s*/); if(mm && /^(happy|annoyed|worried|thinking|excited)$/.test(mm[1])){ m=mm[1]; t=t.slice(mm[0].length); }
+  if(t.indexOf('{croak}')>-1){ cr=true; t=t.replace('{croak}',''); }
+  return {text:t.trim(),mood:m,croak:cr};
+}
+function say(lines){
+  var arr=Array.isArray(lines)?lines:[lines];
+  queue=queue.then(async function(){
+    for(var i=0;i<arr.length;i++){
+      var p=parseTags(arr[i]);
+      if(p.mood) mood(p.mood);
+      talking(true); typingOn();
+      await sleep(Math.min(1700,380+p.text.length*20));
+      typingOff(); bubble('frog',p.text); remember('frog',arr[i]);
+      if(p.croak) croak();
+      talking(false); await sleep(220);
+    }
+  });
+  return queue;
+}
+function sys(text){ bubble('sys',text); remember('sys',text); }
+
+function renderBag(){
+  var bag=$('#bag'); bag.innerHTML='';
+  Q.items.forEach(function(it){
+    var i=document.createElement('i'); i.textContent=it.icon; i.title=it.name;
+    if(S.got.indexOf(it.id)>-1) i.className='got'; bag.appendChild(i);
+  });
+}
+
+/* chips */
+function chip(label,fn,primary){
+  var b=document.createElement('button'); b.type='button'; b.className='chip'+(primary?' primary':''); b.textContent=label;
+  b.addEventListener('click',fn); $('#chips').appendChild(b);
+}
+function sendText(t){ handle(t); }
+function renderChips(){
+  var c=$('#chips'); c.innerHTML='';
+  if(S.phase==='intro'){ chip("It's me!",function(){sendText("It's me!");},true); chip('Bare?!',function(){sendText('Bare?!');}); }
+  else if(S.phase==='quest'){ chip('Hint',function(){sendText('hint');}); chip('Where to?',function(){sendText('where');});
+    chip('Items',function(){sendText('items');}); chip('Ribbit',function(){sendText('ribbit');}); }
+  else if(S.phase==='finale-clue'){ chip("We're here",function(){sendText("we're here");},true); chip('Hint',function(){sendText('hint');}); chip('Where to?',function(){sendText('where');}); }
+  else if(S.phase==='ritual-ready'){ chip('Begin the ritual',startRitual,true); }
+  else if(S.phase==='done'){ chip('Ribbit',function(){sendText('ribbit');}); }
+}
+
+/* ---------- flow ---------- */
+function fin(){ if(!FIN){ var bin=atob(Q.finaleB64), u=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); FIN=JSON.parse(new TextDecoder().decode(u)); } return FIN; }
+
+function startIntro(){
+  S.phase='intro'; save(); renderChips();
+  say(Q.intro.beforeReply);
+}
+function afterIntro(){
+  S.phase='quest'; S.stage=0; save();
+  say(Q.intro.afterReply).then(function(){ presentStage(); });
+  renderChips();
+}
+function presentStage(){
+  var it=Q.items[S.stage]; if(!it) return;
+  say(it.welcome.concat([it.clue])); renderChips();
+}
+function gotItem(idx){
+  var it=Q.items[idx];
+  S.got.push(it.id); S.stage=idx+1; renderBag(); save();
+  say(it.gotLines).then(function(){
+    if(S.stage<Q.items.length){ presentStage(); }
+    else { S.phase='finale-clue'; save(); say(fin().riddle); renderChips(); }
+  });
+  renderChips();
+}
+function guideSkip(){
+  sys('[guide override]');
+  if(S.phase==='intro') return afterIntro();
+  if(S.phase==='quest'){ return gotItem(S.stage); }
+  if(S.phase==='finale-clue'){ return hereConfirm(); }
+  if(S.phase==='ritual-ready'){ return startRitual(); }
+  say('[thinking]Nothing to skip right now.');
+}
+function hereConfirm(){
+  S.phase='ritual-ready'; save();
+  say(fin().hereLines); renderChips();
+}
+function nextHint(){
+  var list, item=Q.items[S.stage], key;
+  if(S.phase==='quest'&&item){ list=item.hints; key='s'+S.stage; }
+  else if(S.phase==='finale-clue'){ list=fin().hints; key='fin'; }
+  else { return say('[thinking]No hints needed right now. You are doing great.'); }
+  var n=S.hintIdx[key]||0;
+  if(n<list.length){ S.hintIdx[key]=n+1; save(); return say('[thinking]'+list[n]); }
+  var sc=(item&&item.shortcut)||'Ask your guide. They will help.';
+  return say('[happy]Okay, shortcut time. '+sc);
+}
+function whereNow(){
+  var item=Q.items[S.stage];
+  if(S.phase==='quest'&&item) return say(['[thinking]Here is the clue again:',item.clue]);
+  if(S.phase==='finale-clue') return say(fin().riddle);
+  if(S.phase==='ritual-ready') return say('[thinking]You are exactly where you need to be. Wait for your guide, then tap Begin the ritual.');
+  say('Nowhere. I am a frog.');
+}
+function showItems(){
+  var lines=Q.items.map(function(it){ return (S.got.indexOf(it.id)>-1?'[x] ':'[ ] ')+it.icon+' '+it.name; });
+  say(['[thinking]Quest log:',lines.join('\n')]);
+}
+
+/* ---------- chatter ---------- */
+var JOKES=[
+  "What do you call a frog's favorite car? A toad-yota. I'm sorry. It's the curse.",
+  "Why did the frog take the bus? His car got toad. Please stop making me do this.",
+  "What's a frog's favorite drink? Croak-a-cola. I haven't had one in days.",
+  "I'd tell you a joke about a pond but it's too deep. (That one's mine.)"
+];
+var INTENTS=[
+  [/\b(hint|stuck|help|clue me|nudge)\b/, function(){nextHint();}],
+  [/\b(where|next|clue|what now|what do i do|where to)\b/, function(){whereNow();}],
+  [/\b(items?|inventory|bag|log|progress)\b/, function(){showItems();}],
+  [/\b(ribbit|croak|ribbet|rivet)\b/, function(){ croak(); say(['[happy]Ribbit.','Not bad, right? Years of practice. (Two days.)']); }],
+  [/\b(we'?re here|im here|i'?m here|arrived|made it)\b/, function(){
+      if(S.phase==='finale-clue') hereConfirm(); else say('[thinking]Here where? We have items to collect first.'); }],
+  [/\b(joke|funny)\b/, function(){ say('[happy]'+pick(JOKES)); }],
+  [/\b(who are you|what are you|are you (bare|him|my husband|really))\b/, function(){
+      say(['[annoyed]I am your husband. Currently green. Please keep your voice down; the Department monitors these things.']); }],
+  [/\b(how are you|how'?re you|you ok|you okay|feeling)\b/, function(){
+      say(pick(['[annoyed]Damp. Mostly damp.','[worried]Existentially? Poor. Physically? Surprisingly good at jumping.','[happy]Better now that you are here. Also hungry.'])); }],
+  [/\b(hungry|fly|flies|eat|food|bug|bugs|cricket)\b/, function(){
+      say(pick(['[excited]Flies. I have thoughts about flies now and I do not like them.','[worried]Do not mention food. And do not introduce me to your bugs. I am vulnerable.'])); }],
+  [/\b(love you|miss you|aw+|sweet)\b/, function(){
+      say(pick(['[happy]I love you too. Even from in here.','[happy]Miss you too. This is the strangest date we have been on.'])); }],
+  [/\b(kiss|smooch)\b/, function(){ say('[worried]There is a procedure for that. A specific one. Later. Please.'); }],
+  [/\b(sorry|my fault)\b/, function(){ say('[happy]Not your fault. The curse was extremely theatrical. Nobody could have stopped it.'); }],
+  [/\b(who did this|curse|villain|witch|wizard)\b/, function(){
+      say('[annoyed]Someone dramatic. A cape was involved. I am saying nothing further until my lawyer-frog arrives.'); }],
+  [/\b(party|surprise|birthday|cake|gift|present|bday)\b/, function(){
+      say(pick(['[happy]Happy birthday, by the way. I got you nothing. I am a frog.','[thinking]Birthday? Dates are hard in frog time. Focus on the quest.'])); }],
+  [/\b(thanks|thank you|ty)\b/, function(){ say('[happy]Anytime. It is the least I can do. It is, in fact, the most I can do. I am a frog.'); }],
+  [/\b(hi|hello|hey|yo|hola|sup)\b/, function(){ say(pick(['[happy]Hello again.','[happy]Hi. Still a frog.','[happy]Hey you.'])); }],
+  [/\b(time|how long|late)\b/, function(){ say('[thinking]Frog time. Roughly now. Do not worry about it.'); }],
+  [/\b(bored|tired|cold|wait)\b/, function(){ say('[worried]Hang in there, hero. The best part is coming.'); }]
+];
+var FALLBACKS=[
+  '[thinking]Ribbit? I am not sure what that means. I am a frog, not a search engine.',
+  '[annoyed]I only have three brain cells left and two are assigned to flies. Try "hint" or "where".',
+  '[thinking]That sounds important. Is it a code? Type it carefully. Spelling matters to the spell.',
+  '[worried]I did not catch that. Try asking for a hint, or where to go next.'
+];
+function chat(t){
+  var s=t.toLowerCase();
+  for(var i=0;i<INTENTS.length;i++){ if(INTENTS[i][0].test(s)){ INTENTS[i][1](); return; } }
+  say(pick(FALLBACKS));
+}
+
+/* ---------- input handling ---------- */
+function handle(raw){
+  var t=String(raw).trim(); if(!t) return;
+  bubble('me',t); remember('me',t);
+  if(S.phase==='start') return;
+  var n=norm(t), h=n?hashCode(t):'';
+  if(h&&h===Q.skipHash) return guideSkip();
+  if(S.phase==='intro') return afterIntro();
+  if(h&&S.phase==='quest'){
+    for(var i=0;i<Q.items.length;i++){
+      if(Q.items[i].hashes.indexOf(h)>-1){
+        if(i===S.stage) return gotItem(i);
+        if(S.got.indexOf(Q.items[i].id)>-1) return say('[annoyed]You already gave me that one. I am a frog, not a goldfish.');
+        return say('[thinking]Ooh, that sounds important. Just... not yet. Patience. We are on item '+(S.stage+1)+'.');
+      }
+    }
+  }
+  chat(t);
+}
+$('#form').addEventListener('submit',function(e){
+  e.preventDefault(); var i=$('#input'); var v=i.value; i.value=''; handle(v);
+});
+
+/* ---------- finale ritual ---------- */
+function startRitual(){
+  $('#ritual').classList.remove('hidden');
+  var steps=fin().steps, idx=0, card=$('#ritualCard');
+  function render(){
+    var s=steps[idx];
+    card.innerHTML='<div class="step">Step '+(idx+1)+' of '+steps.length+'</div><h2></h2><p></p><button class="big" type="button"></button>';
+    card.querySelector('h2').textContent=s.title; card.querySelector('p').textContent=s.text;
+    var btn=card.querySelector('button'); btn.textContent=s.button;
+    btn.addEventListener('click',async function(){
+      btn.disabled=true;
+      if(s.effect==='croak') croak();
+      if(s.effect==='pause'){ $('#pauseScreen').classList.remove('hidden'); await sleep(6000); $('#pauseScreen').classList.add('hidden'); }
+      if(s.effect==='process'){ card.querySelector('p').textContent='...'; await sleep(5000); }
+      idx++; if(idx<steps.length) render(); else reveal();
+    });
+  }
+  render();
+}
+async function reveal(){
+  var card=$('#ritualCard'); card.innerHTML=''; S.phase='done'; save(); renderChips();
+  var lines=fin().reveal;
+  for(var i=0;i<lines.length;i++){
+    var p=parseTags(lines[i]); var d=document.createElement('div'); d.className='reveal-line'; d.textContent=p.text; card.appendChild(d);
+    if(p.croak) croak(); if(p.mood) mood(p.mood);
+    if(i===lines.length-2) confetti();
+    await sleep(1500);
+  }
+  var b=document.createElement('button'); b.className='big'; b.type='button'; b.textContent='Back to the chat';
+  b.addEventListener('click',function(){ $('#ritual').classList.add('hidden'); }); card.appendChild(b);
+}
+function confetti(){
+  var c=$('#confetti'); c.classList.remove('hidden'); c.width=innerWidth; c.height=innerHeight;
+  var g=c.getContext('2d'), cols=['#7cff8f','#ffd36b','#ff8aa0','#8ad0ff','#fff'], P=[];
+  for(var i=0;i<140;i++) P.push({x:Math.random()*c.width,y:-Math.random()*c.height,r:3+Math.random()*5,
+    vy:2+Math.random()*4,vx:-1+Math.random()*2,col:pick(cols),a:Math.random()*6});
+  var t0=performance.now();
+  (function frame(now){
+    g.clearRect(0,0,c.width,c.height);
+    P.forEach(function(p){ p.y+=p.vy; p.x+=p.vx+Math.sin(p.a+=0.05); g.fillStyle=p.col; g.fillRect(p.x,p.y,p.r,p.r*1.6); });
+    if(now-t0<6500) requestAnimationFrame(frame); else c.classList.add('hidden');
+  })(t0);
+}
+
+/* ---------- boot ---------- */
+function replay(){
+  S.hist.forEach(function(m){ var p=m.who==='frog'?parseTags(m.text).text:m.text; bubble(m.who,p); });
+}
+$('#startBtn').addEventListener('click',function(){
+  initAudio(); $('#start').classList.add('hidden');
+  if(S.phase==='start') startIntro();
+});
+
+var DEV=/[?&]dev=1/.test(location.search);
+function resetAll(){ try{localStorage.removeItem(KEY);}catch(e){} location.href=location.pathname+(DEV?'?dev=1':''); }
+var JUMPING=false;
+function setPhase(p,stage){ JUMPING=true; S.phase=p; S.pending=true; S.hist=[]; if(typeof stage==='number'){ S.stage=stage; S.got=Q.items.slice(0,Math.min(stage,Q.items.length)).map(function(i){return i.id;}); } save(); location.reload(); }
+
+if(S.phase!=='start'){ replay(); $('#start').classList.remove('hidden'); $('#startBtn').textContent='Continue case file'; }
+renderBag(); renderChips();
+if(S.phase==='ritual-ready'||S.phase==='finale-clue'||S.phase==='quest'||S.phase==='intro'){ /* chips already match */ }
+
+
+window.__sha256=sha256;
+})();
+</script>
+</body>
+</html>
