@@ -10474,13 +10474,17 @@ function presentStage(){
 }
 function gotItem(idx){
   var it=Q.items[idx];
-  S.got.push(it.id); S.stage=idx+1; renderBag(); save();
+  S.got.push(it.id); S.stage=idx+1;
+  var last=S.stage>=Q.items.length, beforeLast=S.stage===Q.items.length-1;
+  // switch phase right away so a quick extra scan cannot skip ahead while the lines play
+  if(last) S.phase='ritual-ready'; else if(beforeLast) S.phase='finale-clue';
+  renderBag(); save(); $('#chips').innerHTML='';
   say(it.gotLines).then(function(){
-    if(S.stage>=Q.items.length){ S.phase='ritual-ready'; save(); say(fin().hereLines); renderChips(); }
-    else if(S.stage===Q.items.length-1){ S.phase='finale-clue'; save(); say(fin().riddle); renderChips(); }
-    else { presentStage(); }
+    if(last) say(fin().hereLines);
+    else if(beforeLast) say(fin().riddle);
+    else presentStage();
+    renderChips();
   });
-  renderChips();
 }
 function guideSkip(){
   sys('[herald override]');
